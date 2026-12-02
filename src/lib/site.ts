@@ -21,6 +21,7 @@ export const indexablePaths = [
   "/privacy",
   "/journal",
   "/journal/the-top-100-soca-songs-of-the-2000s",
+  "/journal/the-top-100-soca-songs-of-the-2010s",
 ] as const;
 
 export function parsePublicUrl(
