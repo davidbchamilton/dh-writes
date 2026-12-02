@@ -8,9 +8,12 @@ export type JournalPost = {
   slug: string;
   description: string;
   publishedAt: string;
+  updatedAt?: string;
   category: string;
   coverImage?: string;
   coverAlt?: string;
+  socialImage?: string;
+  socialAlt?: string;
   canonical?: string;
   draft: boolean;
   source: string;
@@ -46,6 +49,21 @@ export function parsePost(raw: string, filename: string): JournalPost {
       `${filename}: publishedAt must be a valid YYYY-MM-DD string.`,
     );
   if (
+    data.updatedAt !== undefined &&
+    (typeof data.updatedAt !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(data.updatedAt) ||
+      !Number.isFinite(Date.parse(data.updatedAt)) ||
+      new Date(data.updatedAt).toISOString().slice(0, 10) !== data.updatedAt ||
+      data.updatedAt < data.publishedAt)
+  ) throw new Error(`${filename}: updatedAt must be a valid YYYY-MM-DD string on or after publishedAt.`);
+  if (
+    data.socialImage !== undefined &&
+    (typeof data.socialImage !== "string" ||
+      !/^\/images\/[a-zA-Z0-9/_-]+\.webp$/.test(data.socialImage) ||
+      data.socialImage.includes("..") ||
+      typeof data.socialAlt !== "string" || !data.socialAlt.trim())
+  ) throw new Error(`${filename}: socialImage requires a local /images/ WebP path and nonempty socialAlt.`);
+  if (
     data.coverImage !== undefined &&
     (typeof data.coverImage !== "string" ||
       !/^\/images\/[a-zA-Z0-9/_-]+\.webp$/.test(data.coverImage) ||
@@ -66,10 +84,13 @@ export function parsePost(raw: string, filename: string): JournalPost {
     slug: data.slug,
     description: data.description,
     publishedAt: data.publishedAt,
+    updatedAt: data.updatedAt,
     category: data.category,
     draft: data.draft,
     coverImage: data.coverImage,
     coverAlt: data.coverAlt,
+    socialImage: data.socialImage,
+    socialAlt: data.socialAlt,
     canonical: data.canonical,
     source: content,
   };
@@ -113,4 +134,12 @@ export async function getJournalCover(post: JournalPost) {
     height: image.height,
     alt: post.coverAlt ?? "",
   };
+}
+
+export async function getJournalSocialImage(post: JournalPost) {
+  if (!post.socialImage) return getJournalCover(post);
+  const image = await sharp(path.join(process.cwd(), "public", post.socialImage.slice(1))).metadata();
+  if (image.format !== "webp" || !image.width || !image.height)
+    throw new Error(`${post.slug}: social image must be a valid WebP file.`);
+  return { src: post.socialImage, width: image.width, height: image.height, alt: post.socialAlt! };
 }

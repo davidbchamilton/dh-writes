@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { JournalSubscription, PostDate, readingTime } from "../editorial";
-import { getJournalCover, getPublishedPosts } from "@/lib/journal";
+import { getJournalCover, getJournalSocialImage, getPublishedPosts } from "@/lib/journal";
 import { compileLocalMdx } from "@/lib/mdx";
-import { pageMetadata, site } from "@/lib/site";
+import { pageMetadata, site, siteUrl, socialImage } from "@/lib/site";
+import { journalStructuredData, serializeJsonLd } from "@/lib/journal-seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,7 +27,10 @@ export async function generateMetadata({ params }: Props) {
     `/journal/${post.slug}`,
     post.description,
   );
-  const cover = await getJournalCover(post);
+  const sharingImage = await getJournalSocialImage(post);
+  const image = sharingImage
+    ? { url: sharingImage.src, width: sharingImage.width, height: sharingImage.height, alt: sharingImage.alt }
+    : socialImage;
   return {
     ...base,
     ...(post.canonical ? { alternates: { canonical: post.canonical } } : {}),
@@ -34,21 +38,25 @@ export async function generateMetadata({ params }: Props) {
       ...base.openGraph,
       type: "article",
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
       authors: [site.name],
       ...(post.canonical ? { url: post.canonical } : {}),
-      ...(cover ? { images: [{ url: cover.src, width: cover.width, height: cover.height, alt: cover.alt }] } : {}),
+      images: [image],
     },
-    ...(cover ? { twitter: { card: "summary_large_image" as const, title: post.title, description: post.description, images: [cover.src] } } : {}),
+    twitter: { card: "summary_large_image" as const, title: post.title, description: post.description, images: [image] },
   };
 }
 
 export default async function JournalArticle({ params }: Props) {
   const post = await findPost(params);
   const [Content, cover] = await Promise.all([compileLocalMdx(post.source), getJournalCover(post)]);
+  const sharingImage = await getJournalSocialImage(post);
+  const structuredData = journalStructuredData(post, siteUrl, sharingImage);
   return (
     <div className="journal-readingColumn">
       <Link href="/journal" prefetch={false} className="journal-back">Back to Journal</Link>
       <article aria-labelledby="article-title">
+        {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />}
         <header className="journal-articleHeader">
           <p className="journal-kicker">{post.category}</p>
           <h1 id="article-title">{post.title}</h1>
@@ -56,6 +64,7 @@ export default async function JournalArticle({ params }: Props) {
           <div className="journal-byline">
             <p>{site.name}</p>
             <p className="journal-metadata"><PostDate date={post.publishedAt} /><span aria-hidden="true"> · </span>{readingTime(post.source)} min read</p>
+            {post.updatedAt && <p className="journal-metadata">Updated <PostDate date={post.updatedAt} /></p>}
           </div>
         </header>
         {cover && (

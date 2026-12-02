@@ -37,6 +37,26 @@ for (const route of routes) {
   if (route.startsWith("/journal/")) {
     assert.match(html, /class="prose journal-prose"/);
     assert.match(html, /property="og:type" content="article"/);
+    const post = posts.find(post => route === `/journal/${post.slug}`);
+    const escapeHtml = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    assert.ok(html.includes(`<meta name="twitter:title" content="${escapeHtml(post.title)}"`));
+    assert.ok(html.includes(`<meta name="twitter:description" content="${escapeHtml(post.description)}"`));
+    const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    if (publicOrigin) {
+      assert.ok(jsonLd, `${route} needs article structured data`);
+      const schema = JSON.parse(jsonLd);
+      assert.equal(schema["@type"], "BlogPosting");
+      assert.equal(schema.headline, post.title);
+      assert.equal(schema.datePublished, post.publishedAt);
+      assert.equal(schema.dateModified, post.updatedAt);
+      assert.equal(schema.url, post.canonical ?? new URL(route, publicOrigin).href);
+    } else assert.equal(jsonLd, undefined, "unconfigured previews omit production structured data");
+    if (post.socialImage) {
+      assert.ok(html.includes(`<meta property="og:image" content="${new URL(post.socialImage, publicOrigin ?? origin).href}"`) || !publicOrigin);
+      const sharingImage = await fetch(new URL(post.socialImage, origin));
+      assert.equal(sharingImage.status, 200);
+      assert.match(sharingImage.headers.get("content-type"), /image\/webp/);
+    }
     assert.doesNotMatch(html, /article layout will be implemented/);
     const cover = html.match(/<figure class="article-cover"><img[^>]*src="([^"]+)"/);
     if (cover) {
@@ -121,6 +141,9 @@ assert.doesNotMatch(
 if (publicOrigin) {
   for (const path of indexablePaths) {
     assert.ok(sitemapXml.includes(`<loc>${new URL(path, publicOrigin).href}</loc>`));
+  }
+  for (const post of posts) {
+    assert.ok(sitemapXml.includes(`<lastmod>${post.updatedAt ?? post.publishedAt}</lastmod>`));
   }
 } else {
   assert.doesNotMatch(sitemapXml, /<loc>/);

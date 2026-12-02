@@ -38,8 +38,16 @@ function openGraphImage() {
   );
 }
 
-const response = openGraphImage();
-await sharp(Buffer.from(await response.arrayBuffer()))
-  .webp({ quality: 90, effort: 6 })
-  .toFile(fileURLToPath(new URL("../public/opengraph-image.webp", import.meta.url)));
-console.log("Generated the WebP social sharing image.");
+async function saveSocialImage(response: ImageResponse, master: string, output: string) {
+  const masterPath = fileURLToPath(new URL(master, import.meta.url));
+  await sharp(Buffer.from(await response.arrayBuffer()))
+    .webp({ lossless: true, effort: 6 }).toFile(masterPath);
+  await sharp(masterPath).webp({ quality: 90, effort: 6 })
+    .toFile(fileURLToPath(new URL(output, import.meta.url)));
+}
+
+await saveSocialImage(openGraphImage(), "../references/site-social-master.webp", "../public/opengraph-image.webp");
+
+// Article sharing artwork is supplied as static WebP files in public/images/.
+// It is intentionally not overwritten by the site-wide social card generator.
+console.log("Generated the site WebP sharing image from its lossless WebP master.");

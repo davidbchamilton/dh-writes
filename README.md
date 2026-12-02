@@ -190,11 +190,14 @@ title: "Author-approved title"
 slug: "filename-without-extension"
 description: "Author-approved description"
 publishedAt: "2026-11-02" # quote dates; use the actual publication date
+updatedAt: "2026-12-02" # optional: actual revision date, never before publishedAt
 category: "Writing"
 draft: true
 # coverImage: "/images/approved-image.webp" # optional
 # coverAlt: "Describe the image for readers who cannot see it" # optional
 # canonical: "https://..."                # optional confirmed canonical URL
+# socialImage: "/images/article-social.webp" # optional sharing-only image
+# socialAlt: "Describe the sharing image"    # required with socialImage
 ```
 
 Required fields and dates are validated; filenames must match kebab-case slugs.
@@ -206,6 +209,18 @@ public routes, listings, and the sitemap. Changing an article requires a rebuild
 Cover paths must begin with `/images/` and end with `.webp`. The build validates
 published cover files and reads their real dimensions to prevent layout shifts.
 Cover images display uncropped on articles; card previews crop to 16:9.
+Sharing images can be set independently of the visible cover. Article metadata
+uses the sharing image, then the cover, then the site image as a fallback.
+Twitter/X titles and descriptions always describe the article. Configured
+production builds include `BlogPosting` JSON-LD; unconfigured previews remain
+noindex and omit production structured data. Optional `updatedAt` appears in the
+article byline, Open Graph metadata, JSON-LD and sitemap `lastmod`, while
+`publishedAt` remains the original publication date. Set update dates explicitly
+when revising an article; builds do not change them automatically.
+Run `npm run images:social` after editing the site sharing image generator.
+It preserves a lossless WebP master in `references/` and writes the deployed
+site sharing image to `public/`. Article artwork is supplied separately as
+static WebP assets; the generator does not overwrite it.
 The full original article belongs on this site; adapted newsletter versions can
 link back from Substack.
 

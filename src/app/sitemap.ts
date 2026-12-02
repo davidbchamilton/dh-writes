@@ -13,6 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly" as const,
         priority: path === "/" ? 1 : 0.5,
     })),
-    ...posts.map((post) => ({ url: new URL(`/journal/${post.slug}`, siteUrl).href, lastModified: post.publishedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...posts.map((post) => ({ url: new URL(`/journal/${post.slug}`, siteUrl).href, lastModified: post.updatedAt ?? post.publishedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
 }
