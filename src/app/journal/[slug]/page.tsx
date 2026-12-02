@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { Breadcrumbs, Button } from "@/components/ui";
-import { NewsletterCTA } from "@/components/newsletter-cta";
+import Link from "next/link";
+import { JournalSubscription, PostDate, readingTime } from "../editorial";
 import { getJournalCover, getPublishedPosts } from "@/lib/journal";
 import { compileLocalMdx } from "@/lib/mdx";
 import { pageMetadata, site } from "@/lib/site";
@@ -46,28 +46,31 @@ export default async function JournalArticle({ params }: Props) {
   const post = await findPost(params);
   const [Content, cover] = await Promise.all([compileLocalMdx(post.source), getJournalCover(post)]);
   return (
-    <div className="site-container journal-page">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Journal", href: "/journal" }, { label: post.title }]} />
+    <div className="journal-readingColumn">
+      <Link href="/journal" prefetch={false} className="journal-back">Back to Journal</Link>
       <article aria-labelledby="article-title">
-        <header className="article-header">
-          <p className="eyebrow lavender">{post.category}</p>
+        <header className="journal-articleHeader">
+          <p className="journal-kicker">{post.category}</p>
           <h1 id="article-title">{post.title}</h1>
-          <p className="article-meta">By {site.name} <span aria-hidden="true">·</span> <time dateTime={post.publishedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))}</time></p>
-          <p className="page-intro">{post.description}</p>
+          <p className="journal-subtitle">{post.description}</p>
+          <div className="journal-byline">
+            <p>{site.name}</p>
+            <p className="journal-metadata"><PostDate date={post.publishedAt} /><span aria-hidden="true"> · </span>{readingTime(post.source)} min read</p>
+          </div>
         </header>
         {cover && (
           <figure className="article-cover">
             {/* Pre-encoded local WebP; native image keeps the article server rendered. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...cover} loading="eager" fetchPriority="high" decoding="async" />
+            <img {...cover} alt={cover.alt} loading="eager" fetchPriority="high" decoding="async" />
           </figure>
         )}
         <div className="prose journal-prose">
           <Content />
         </div>
       </article>
-      <div className="article-navigation"><Button href="/journal" variant="text"><span aria-hidden="true">←</span> Back to the Journal</Button></div>
-      <NewsletterCTA />
+      <JournalSubscription />
+      <nav className="journal-endNavigation" aria-label="Article navigation"><Link href="/journal" prefetch={false}>Back to Journal</Link></nav>
     </div>
   );
 }

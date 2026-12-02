@@ -12,6 +12,36 @@ import {
 import { compileLocalMdx } from "../src/lib/mdx";
 import JournalArticle, { generateMetadata, generateStaticParams } from "../src/app/journal/[slug]/page";
 import { siteUrl } from "../src/lib/site";
+import JournalPage from "../src/app/journal/page";
+import { readingTime, JournalSubscription } from "../src/app/journal/editorial";
+import { substackUrl } from "../src/lib/site";
+
+test("reading time counts prose rather than link destinations and MDX imports", () => {
+  const words = Array(225).fill("word").join(" ");
+  assert.equal(readingTime(words), 1);
+  assert.equal(readingTime(`${words} extra`), 2);
+  assert.equal(readingTime(`${words}\nimport Example from './component';\n![image](image.webp)\n\`\`\`js\nconst ignored = 1;\n\`\`\``), 1);
+  assert.equal(readingTime(`[${words}](https://example.com/long-link)`), 1);
+});
+
+test("editorial archive retains published titles, dates and reading times without drafts", async () => {
+  const html = renderToStaticMarkup(await JournalPage());
+  const posts = await getPublishedPosts();
+  assert.ok(html.includes("Stories behind the stories."));
+  for (const post of posts) {
+    assert.ok(html.includes(`href="/journal/${post.slug}"`));
+    assert.match(html, new RegExp(`datetime="${post.publishedAt}"`, "i"));
+    assert.ok(html.includes(`${readingTime(post.source)} min read`));
+  }
+  assert.doesNotMatch(html, /internal-example/);
+});
+
+test("article subscription uses the confirmed destination or the existing newsletter fallback", () => {
+  const html = renderToStaticMarkup(createElement(JournalSubscription));
+  assert.ok(html.includes(`href="${substackUrl?.href ?? "/newsletter"}"`));
+  assert.match(html, /Enjoyed this article\?/);
+  assert.doesNotMatch(html, /<form|iframe/);
+});
 
 test("the repository sample stays draft-only and compiles as MDX", async () => {
   const sample = (await readPosts()).find((post) => post.slug === "internal-example");
