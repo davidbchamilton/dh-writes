@@ -190,7 +190,7 @@ title: "Author-approved title"
 slug: "filename-without-extension"
 description: "Author-approved description"
 publishedAt: "2026-11-02" # quote dates; use the actual publication date
-updatedAt: "2026-12-02" # optional: actual revision date, never before publishedAt
+# updatedAt: "2026-12-02" # optional: actual substantive revision date
 category: "Writing"
 draft: true
 # coverImage: "/images/approved-image.webp" # optional
@@ -223,6 +223,45 @@ site sharing image to `public/`. Article artwork is supplied separately as
 static WebP assets; the generator does not overwrite it.
 The full original article belongs on this site; adapted newsletter versions can
 link back from Substack.
+
+## Journal SEO publication checklist
+
+Use this checklist for every new or migrated journal article. The dates in the
+frontmatter example are illustrative; replace them with the article's real dates.
+The binding requirements for agents are in [AGENTS.md](AGENTS.md).
+
+1. Confirm the title, description, category, slug/filename, and original
+   `publishedAt`. For migrated writing, retain the original publication date.
+   Set `updatedAt` only when the article has actually been substantially revised,
+   never just to refresh the date during a build or deployment.
+2. Choose approved artwork relevant to the article. Use `coverImage`/`coverAlt`
+   for its visible cover and previews; use `socialImage`/`socialAlt` for sharing.
+   These can reference the same local `/images/...webp` file. A distinct sharing
+   image overrides the cover; flag missing artwork instead of silently accepting
+   the generic book-promotion card. Preserve a lossless master in `references/`.
+3. Use the shared journal metadata and JSON-LD implementation. It supplies
+   article-specific Open Graph and Twitter/X copy, sharing-image dimensions and
+   alt text, and `BlogPosting` data. Do not paste a second schema block into MDX.
+   Check that the schema's author, headline, description, image, URL, and dates
+   agree with the visible article. An update date also appears in the byline.
+4. Keep `draft: true` until the article is complete. When ready, set it to false
+   and register `/journal/<slug>` in `indexablePaths` in `src/lib/site.ts`.
+   Article discovery and sitemap inclusion are automatic from published MDX;
+   keep sitemap URLs unique and drafts excluded. `lastmod` uses the update date
+   when supplied, otherwise the publication date.
+5. Build production with `NEXT_PUBLIC_SITE_URL=https://davidhamiltonwrites.com`.
+   The canonical defaults to the article's own URL; leave `canonical` unset
+   unless intentionally overriding it. Unconfigured previews must stay noindex
+   and omit production canonicals and production JSON-LD.
+6. Run the validation commands below and production smoke checks in both modes.
+   Verify the article loads, is linked from the journal/homepage previews, uses
+   the chosen image in social tags and schema, preserves the original date,
+   and appears once in the configured sitemap. Check source links and image
+   loading, real dimensions, alt text, and desktop/mobile presentation.
+7. Deploy the rebuilt site. For a migration, verify the new article returns 200
+   and allows indexing before activating the old host's 301 redirect. Check
+   that the exact old URL and tracking-parameter variants redirect directly to
+   the new article. The submitted sitemap URL remains `/sitemap.xml`.
 
 ## Validation
 
