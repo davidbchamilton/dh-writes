@@ -15,7 +15,13 @@ export const socialImage = {
 };
 
 // The journal index joins the sitemap only when it has published articles.
-export const indexablePaths = ["/", "/newsletter", "/privacy", "/journal"] as const;
+export const indexablePaths = [
+  "/",
+  "/newsletter",
+  "/privacy",
+  "/journal",
+  "/journal/the-top-100-soca-songs-of-the-2000s",
+] as const;
 
 export function parsePublicUrl(
   value: string | undefined,

@@ -5,9 +5,10 @@ import { getPublishedPosts } from "@/lib/journal";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!siteUrl) return [];
   const posts = await getPublishedPosts();
-  // Include completed public pages, without inventing a production origin.
+  // Article entries come from published MDX below, keeping registered article
+  // paths unique and ensuring a later return to draft removes them again.
   return [
-    ...indexablePaths.filter((path) => path !== "/journal" || posts.length > 0).map((path) => ({
+    ...indexablePaths.filter((path) => !path.startsWith("/journal/") && (path !== "/journal" || posts.length > 0)).map((path) => ({
         url: new URL(path, siteUrl).href,
         changeFrequency: "monthly" as const,
         priority: path === "/" ? 1 : 0.5,

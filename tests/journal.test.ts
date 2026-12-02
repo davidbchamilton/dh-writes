@@ -64,7 +64,7 @@ test("published articles render their body, clickable links, cover, and search m
     assert.match(html, /id="article-title"/);
     assert.match(html, /class="prose journal-prose"/);
     assert.doesNotMatch(html, /article layout will be implemented/);
-    for (const [, href] of post.source.matchAll(/\]\((https?:\/\/[^\s)]+)\)/g)) {
+    for (const [, href] of post.source.matchAll(/\]\((https?:\/\/(?:[^\s()]|\([^()]*\))+)\)/g)) {
       assert.ok(html.includes(`href="${href.replaceAll("&", "&amp;")}"`));
     }
     const cover = await getJournalCover(post);
