@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import matter from "gray-matter";
 
 const posts = (await Promise.all((await readdir("content/journal")).filter((file) => file.endsWith(".mdx")).map(async (file) => matter(await readFile(`content/journal/${file}`, "utf8")).data))).filter((post) => post.draft === false);
-const indexablePaths = ["/", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
+const indexablePaths = ["/", "/books", "/books/bois", "/about", "/contact", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3100";
 const routes = [
@@ -136,7 +136,7 @@ assert.equal(sitemap.status, 200);
 const sitemapXml = await sitemap.text();
 assert.doesNotMatch(
   sitemapXml,
-  /internal-example|\/about|\/books|\/contact/,
+  /internal-example|not-published/,
 );
 if (publicOrigin) {
   for (const path of indexablePaths) {

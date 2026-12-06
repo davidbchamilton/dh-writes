@@ -4,6 +4,10 @@ import { pageMetadata, parsePublicUrl, siteUrl } from "../src/lib/site";
 import sitemap from "../src/app/sitemap";
 import { metadata as newsletterMetadata } from "../src/app/newsletter/page";
 import { metadata as privacyMetadata } from "../src/app/privacy/page";
+import { metadata as aboutMetadata } from "../src/app/about/page";
+import { metadata as booksMetadata } from "../src/app/books/page";
+import { metadata as boisMetadata } from "../src/app/books/bois/page";
+import { metadata as contactMetadata } from "../src/app/contact/page";
 import { generateMetadata as getJournalMetadata } from "../src/app/journal/page";
 import { getPublishedPosts } from "../src/lib/journal";
 
@@ -21,7 +25,7 @@ test("missing configuration does not invent an origin or subscription URL", () =
 });
 
 test("completed pages are indexable only with a configured origin", async () => {
-  for (const metadata of [newsletterMetadata, privacyMetadata]) {
+  for (const metadata of [newsletterMetadata, privacyMetadata, aboutMetadata, booksMetadata, boisMetadata, contactMetadata]) {
     assert.deepEqual(metadata.robots, { index: Boolean(siteUrl), follow: true });
   }
   const posts = await getPublishedPosts();
@@ -30,7 +34,7 @@ test("completed pages are indexable only with a configured origin", async () => 
 
 test("sitemap includes published articles and excludes drafts", async () => {
   const posts = await getPublishedPosts();
-  const paths = ["/", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
+  const paths = ["/", "/books", "/books/bois", "/about", "/contact", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
   assert.deepEqual(
     (await sitemap()).map((entry) => entry.url),
     siteUrl ? paths.map((path) => new URL(path, siteUrl).href) : [],

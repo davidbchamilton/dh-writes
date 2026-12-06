@@ -57,10 +57,10 @@ managed in Kit; changes there flow through the JavaScript embed. The site loads
 the embed on newsletter-page visits, with a direct hosted-form fallback.
 
 Set these before building; rebuild after changing them. Never put secrets in
-`NEXT_PUBLIC_*` variables. All Phase 1 placeholder pages remain `noindex` and
-outside the sitemap even after an origin is configured. Completed pages
-(`/`, `/newsletter`, and `/privacy`) allow indexing and appear in the configured
-sitemap. The journal index and published articles join the sitemap automatically;
+`NEXT_PUBLIC_*` variables. All current public pages (`/`, `/books`, `/books/bois`,
+`/about`, `/contact`, `/newsletter`, and `/privacy`) allow indexing and appear in
+the configured sitemap. Draft articles remain unavailable. The journal index
+and published articles join the sitemap automatically;
 an empty journal index stays excluded.
 Without `NEXT_PUBLIC_SITE_URL`, every page remains `noindex` and the sitemap
 stays empty. Rebuild after changing the production origin or indexing settings.

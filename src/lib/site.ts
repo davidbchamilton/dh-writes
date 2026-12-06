@@ -17,6 +17,10 @@ export const socialImage = {
 // The journal index joins the sitemap only when it has published articles.
 export const indexablePaths = [
   "/",
+  "/books",
+  "/books/bois",
+  "/about",
+  "/contact",
   "/newsletter",
   "/privacy",
   "/journal",

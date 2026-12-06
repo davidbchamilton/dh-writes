@@ -4,7 +4,6 @@ export const metadata = pageMetadata(
   "Bois",
   "/books/bois",
   "When Kwame becomes entangled in a supernatural world, sixteen-year-old August discovers that the creatures of Trinidadian folklore are real.",
-  true,
 );
 export default function BoisPage() {
   return (

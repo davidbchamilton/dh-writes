@@ -4,7 +4,6 @@ export const metadata = pageMetadata(
   "Books",
   "/books",
   "Explore Bois, David Hamilton’s debut novel, and Island Voices, an anthology featuring his work.",
-  true,
 );
 export default function BooksPage() {
   return (

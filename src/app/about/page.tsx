@@ -4,7 +4,6 @@ export const metadata = pageMetadata(
   "About",
   "/about",
   "David Hamilton is an award-winning Trinidadian writer, anthology contributor, and author of Bois.",
-  true,
 );
 export default function AboutPage() {
   return (

@@ -5,7 +5,6 @@ export const metadata = pageMetadata(
   "Contact",
   "/contact",
   "Find author David Hamilton on Instagram, TikTok, and Facebook.",
-  true,
 );
 export default function ContactPage() {
   return (
