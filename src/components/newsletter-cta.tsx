@@ -1,18 +1,20 @@
-import { substackUrl } from "@/lib/site";
+import { substackSubscribeUrl } from "@/lib/site";
 import { Arrow, Button } from "./ui";
-import { KitSignup } from "./kit-signup";
+
+export function SubscribeButton({ variant }: { variant?: "primary" | "secondary" }) {
+  return (
+    <Button href={substackSubscribeUrl} data-analytics="substack" variant={variant}>
+      Subscribe on Substack <Arrow diagonal />
+    </Button>
+  );
+}
 
 export function NewsletterCTA({ direct = false }: { direct?: boolean }) {
   if (direct) {
     return (
       <section className="newsletter-signup" aria-label="Book updates signup">
-        <KitSignup />
-        <p className="small-note">Book updates via Kit. Unsubscribe at any time.</p>
-        {substackUrl && (
-          <p className="small-note newsletter-secondary">
-            <a href={substackUrl.href} data-analytics="substack">Read David on Substack <Arrow diagonal /></a>
-          </p>
-        )}
+        <SubscribeButton />
+        <p className="small-note">Book updates are sent through Substack. Unsubscribe at any time.</p>
       </section>
     );
   }
@@ -30,15 +32,7 @@ export function NewsletterCTA({ direct = false }: { direct?: boolean }) {
         </p>
       </div>
       <div className="newsletter-action">
-        <Button href="/newsletter">
-          Get Book Updates <Arrow />
-        </Button>
-        <p className="small-note">Book updates via Kit. Unsubscribe at any time.</p>
-        {substackUrl && (
-          <p className="small-note newsletter-secondary">
-            <a href={substackUrl.href} data-analytics="substack">Read David on Substack <Arrow diagonal /></a>
-          </p>
-        )}
+        <SubscribeButton />
       </div>
     </section>
   );

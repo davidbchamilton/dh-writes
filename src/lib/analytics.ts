@@ -28,14 +28,17 @@ export function analyticsLinkEvent(
   }
   if (!["https:", "http:"].includes(url.protocol)) return;
 
-  if (category === "kit" || (url.origin === page.origin && /^\/newsletter\/?$/.test(url.pathname))) {
+  if (url.origin === page.origin && /^\/newsletter\/?$/.test(url.pathname)) {
     return {
       name: "newsletter_signup_click",
-      params: { destination: "kit", link_type: url.origin === page.origin ? "newsletter_page" : "hosted_form" },
+      params: { destination: url.hostname, link_type: "newsletter_page" },
     };
   }
 
-  if (category === "substack" || url.hostname === "substack.com" || url.hostname.endsWith(".substack.com")) {
+  if (
+    category === "substack" ||
+    (url.hostname.endsWith(".substack.com") && /\/subscribe\/?$/.test(url.pathname))
+  ) {
     return { name: "substack_subscribe_click", params: { destination: url.hostname } };
   }
   if (category === "contact" || (url.origin === page.origin && /^\/contact\/?$/.test(url.pathname))) {

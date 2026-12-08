@@ -1,5 +1,6 @@
 import { preload } from "react-dom";
 import { heroImage } from "@/lib/hero-image";
+import { SubscribeButton } from "./newsletter-cta";
 import { Arrow, Button, MetaRow, TagChip } from "./ui";
 
 export function BookFeature() {
@@ -65,9 +66,7 @@ export function BookFeature() {
             <Button href="/books/bois">
               Discover Bois <Arrow />
             </Button>
-            <Button href="/newsletter" variant="secondary">
-              Get Book Updates
-            </Button>
+            <SubscribeButton variant="secondary" />
           </div>
           <div className="tag-row">
             <TagChip>Contemporary fantasy</TagChip>

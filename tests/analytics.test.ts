@@ -15,16 +15,15 @@ test("analytics excludes local development and unrelated hosts", () => {
 test("subscription clicks support Substack and explicitly marked custom domains", () => {
   assert.equal(analyticsLinkEvent("https://writer.substack.com/subscribe", page)?.name, "substack_subscribe_click");
   assert.equal(analyticsLinkEvent("https://newsletter.example.com", page, "substack")?.name, "substack_subscribe_click");
-  assert.equal(analyticsLinkEvent("https://substack.com.example.com", page), undefined);
-  assert.equal(analyticsLinkEvent("/newsletter", page)?.name, "newsletter_signup_click");
+  assert.equal(analyticsLinkEvent("https://substack.com.example.com/subscribe", page), undefined);
+  assert.equal(analyticsLinkEvent("https://substack.com/privacy", page), undefined);
 });
 
-test("Kit signup interest is distinct from subscriptions and excludes personal data", () => {
-  assert.deepEqual(analyticsLinkEvent("https://david-hamilton-2.kit.com/1f64be7eb2?email=private@example.com", page, "kit"), {
+test("newsletter page clicks have a separate event from external subscriptions", () => {
+  assert.deepEqual(analyticsLinkEvent("/newsletter?email=private@example.com", page), {
     name: "newsletter_signup_click",
-    params: { destination: "kit", link_type: "hosted_form" },
+    params: { destination: "davidhamiltonwrites.com", link_type: "newsletter_page" },
   });
-  assert.equal(analyticsLinkEvent("/newsletter", page)?.params.link_type, "newsletter_page");
 });
 
 test("contact events exclude email, phone, query strings, and fragments", () => {

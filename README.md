@@ -46,15 +46,11 @@ failure, remove only this project's generated `.next` directory and retry.
 | Variable                   | Behavior                                                                                                                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`     | Real public site origin, including `https://`. No default production domain. When unset, pages are `noindex`, robots disallows crawling, canonical URLs are omitted, and the sitemap is empty.              |
-| `NEXT_PUBLIC_SUBSTACK_URL` | Optional confirmed HTTPS Substack publication URL. Displays a secondary reading link when configured; Kit remains the primary signup. |
+| `NEXT_PUBLIC_SUBSTACK_URL` | Optional HTTPS override for David Hamilton’s default Substack signup URL. Accepts a publication homepage or its `/subscribe` URL. |
 
-The primary newsletter signup is the live Kit form `1f64be7eb2`, embedded only
-on `/newsletter`. All main Get Book Updates buttons lead there. The existing
-`NEXT_PUBLIC_SUBSTACK_URL`, when configured, appears as a quieter secondary
-Read David on Substack link. It is no longer required for subscriptions.
-The form's wording, fields, confirmation message, and subscriber delivery remain
-managed in Kit; changes there flow through the JavaScript embed. The site loads
-the embed on newsletter-page visits, with a direct hosted-form fallback.
+The homepage, `/books/bois`, `/newsletter`, and journal articles link directly
+to David Hamilton’s Substack signup page. Substack handles signup and subscriber
+delivery. [Subscribe to David Hamilton](https://davidhamiltonwrites.substack.com/subscribe).
 
 Set these before building; rebuild after changing them. Never put secrets in
 `NEXT_PUBLIC_*` variables. All current public pages (`/`, `/books`, `/books/bois`,
@@ -85,8 +81,8 @@ Google tag or manual page-view tracker.
 | Event | Meaning |
 | --- | --- |
 | `page_view` | Initial page load and client navigation (Enhanced Measurement). |
-| `substack_subscribe_click` | Click on the external Substack subscribe link; not a confirmed subscription. |
-| `newsletter_signup_click` | Click through to the Kit signup page or hosted form; not a confirmed subscription. |
+| `substack_subscribe_click` | Click on the external Substack subscribe link. |
+| `newsletter_signup_click` | Click through to the site’s `/newsletter` page. |
 | `contact_click` | Contact-page, social-profile, email, or telephone link click. `contact_method` distinguishes them. |
 | `book_link_click` | Book-page or retailer link click. `link_type` distinguishes `book_page` and `retailer`; the Island Voices retailer link also sends `book_title`. |
 
@@ -160,7 +156,7 @@ It does not require a runtime image optimizer or client image component.
 ## Phase 1 routes
 
 - `/`: fully implemented homepage.
-- `/newsletter`: live embedded Kit signup, with a direct hosted-form fallback.
+- `/newsletter`: book updates and a direct link to subscribe on Substack.
 - `/privacy`: privacy information, eligible for indexing with a configured origin.
 - `/books`, `/books/bois`, `/about`, `/contact`: retain their existing
   preparation-stage indexing restrictions.
@@ -174,7 +170,7 @@ The Stitch reference's invented awards, reviews, author photo, biography,
 publisher, agent, prices, release dates, retail actions, audio and excerpt have
 been omitted. The excerpt band uses a short factual thematic note. Journal
 previews use an honest empty state until approved entries exist. There is no
-contact form. Newsletter subscriptions use the live Kit form.
+contact form.
 
 ## MDX preparation
 
@@ -272,7 +268,8 @@ npm test
 npm run build
 ```
 
-With a production server running on port 3100:
+With a production server running on port 3100, run the smoke checks. If you
+overrode `NEXT_PUBLIC_SUBSTACK_URL` for the build, use the same value here.
 
 ```sh
 npm run test:smoke
@@ -289,7 +286,7 @@ domain was created.
 - Approved short/full biography and optional real author portrait with credits.
 - Confirmed publication status/date and any authentic publisher, ISBN, retailer
   links, reviews or other book metadata when available.
-- Substack publication URL and approved newsletter copy/frequency.
+- Approved newsletter copy and frequency.
 - Approved journal articles, dates, categories, sources and optional images.
 - Contact destination and confirmed social/representation links, if desired.
 - Public site origin, hosting choice, image credits and reviewed privacy copy
@@ -300,6 +297,6 @@ domain was created.
 Review the homepage's visual accuracy and shared components first. Then extend
 the approved layout to Books and Bois, add the approved biography, and build
 the journal index/detail reading experience around local MDX. Wire the confirmed
-Substack URL and contact details, complete the privacy page, and expand metadata
+contact details, complete the privacy page, and expand metadata
 and the sitemap only as pages become ready. Confirm any excerpt, purchase links,
 and book data before showing them. Phase 1 stops here.

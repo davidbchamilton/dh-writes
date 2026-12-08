@@ -11,7 +11,7 @@ import { metadata as contactMetadata } from "../src/app/contact/page";
 import { generateMetadata as getJournalMetadata } from "../src/app/journal/page";
 import { getPublishedPosts } from "../src/lib/journal";
 
-test("missing configuration does not invent an origin or subscription URL", () => {
+test("optional URL configuration rejects unsupported schemes and credentials", () => {
   assert.equal(parsePublicUrl("", "TEST_URL"), undefined);
   assert.equal(parsePublicUrl(undefined, "TEST_URL"), undefined);
   assert.throws(

@@ -11,10 +11,9 @@ import {
 } from "../src/lib/journal";
 import { compileLocalMdx } from "../src/lib/mdx";
 import JournalArticle, { generateMetadata, generateStaticParams } from "../src/app/journal/[slug]/page";
-import { siteUrl } from "../src/lib/site";
+import { siteUrl, substackSubscribeUrl } from "../src/lib/site";
 import JournalPage from "../src/app/journal/page";
 import { readingTime, JournalSubscription } from "../src/app/journal/editorial";
-import { substackUrl } from "../src/lib/site";
 
 test("reading time counts prose rather than link destinations and MDX imports", () => {
   const words = Array(225).fill("word").join(" ");
@@ -36,9 +35,10 @@ test("editorial archive retains published titles, dates and reading times withou
   assert.doesNotMatch(html, /internal-example/);
 });
 
-test("article subscription uses the confirmed destination or the existing newsletter fallback", () => {
+test("article subscription links directly to Substack", () => {
   const html = renderToStaticMarkup(createElement(JournalSubscription));
-  assert.ok(html.includes(`href="${substackUrl?.href ?? "/newsletter"}"`));
+  const destination = substackSubscribeUrl.replaceAll("&", "&amp;");
+  assert.ok(html.includes(`href="${destination}"`));
   assert.match(html, /Enjoyed this article\?/);
   assert.doesNotMatch(html, /<form|iframe/);
 });

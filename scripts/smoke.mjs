@@ -6,6 +6,15 @@ const posts = (await Promise.all((await readdir("content/journal")).filter((file
 const indexablePaths = ["/", "/books", "/books/bois", "/about", "/contact", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3100";
+const newsletterUrl = process.env.NEXT_PUBLIC_SUBSTACK_URL?.trim();
+const subscriptionDestination = new URL(newsletterUrl || "https://davidhamiltonwrites.substack.com/subscribe");
+const publicationPath = subscriptionDestination.pathname.replace(/\/+$/, "");
+const isSubstackProfile = ["substack.com", "www.substack.com"].includes(subscriptionDestination.hostname) &&
+  publicationPath.startsWith("/@");
+if (!isSubstackProfile && !publicationPath.endsWith("/subscribe")) {
+  subscriptionDestination.pathname = `${publicationPath}/subscribe`;
+}
+const subscribeHref = subscriptionDestination.href.replaceAll("&", "&amp;");
 const routes = [
   "/",
   "/books",
@@ -71,12 +80,14 @@ for (const route of routes) {
     }
   }
   assert.doesNotMatch(html, /href="#"/, `${route} must not contain fake links`);
-  if (route === "/newsletter") {
-    assert.match(html, /data-kit-embed="1f64be7eb2"/);
-    assert.match(html, /https:\/\/david-hamilton-2\.kit\.com\/1f64be7eb2/);
-    assert.doesNotMatch(html, /Subscriptions will open|Coming in a subsequent phase/);
-  } else {
-    assert.doesNotMatch(html, /data-kit-embed=/, "Kit embed must be isolated to the newsletter page");
+  assert.doesNotMatch(html, /data-kit-embed=|[/.](?:kit|convertkit)\.com\//i, `${route} must be free of Kit links and embeds`);
+  if (["/", "/newsletter", "/books/bois"].includes(route) || route.startsWith("/journal/")) {
+    const subscribeLinks = html.match(/<a\b[^>]*\bdata-analytics="substack"[^>]*>/g) ?? [];
+    assert.equal(subscribeLinks.length, route === "/" ? 2 : 1, `${route} needs its Substack signup buttons`);
+    assert.ok(subscribeLinks.every((tag) => tag.includes(` href="${subscribeHref}"`)), `${route} needs the Substack signup destination`);
+  }
+  if (route === "/privacy") {
+    assert.ok(html.includes('href="https://substack.com/privacy"'));
   }
   assert.doesNotMatch(
     html,

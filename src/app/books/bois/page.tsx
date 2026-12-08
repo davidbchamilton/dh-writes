@@ -1,4 +1,5 @@
-import { Breadcrumbs, Button, PageHero } from "@/components/ui";
+import { SubscribeButton } from "@/components/newsletter-cta";
+import { Breadcrumbs, PageHero } from "@/components/ui";
 import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata(
   "Bois",
@@ -47,7 +48,7 @@ export default function BoisPage() {
           oneself.
         </p>
         <div className="mt-8">
-          <Button href="/newsletter" variant="secondary">Get Book Updates</Button>
+          <SubscribeButton variant="secondary" />
         </div>
       </div>
     </div>
