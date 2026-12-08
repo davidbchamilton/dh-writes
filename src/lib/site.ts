@@ -51,21 +51,7 @@ const configuredSite = parsePublicUrl(
 export const siteUrl = configuredSite
   ? new URL(configuredSite.origin)
   : undefined;
-const substackUrl = parsePublicUrl(
-  process.env.NEXT_PUBLIC_SUBSTACK_URL,
-  "NEXT_PUBLIC_SUBSTACK_URL",
-) ?? new URL("https://davidhamiltonwrites.substack.com/subscribe");
-if (substackUrl.protocol !== "https:") {
-  throw new Error("NEXT_PUBLIC_SUBSTACK_URL must use HTTPS.");
-}
-const substackPath = substackUrl.pathname.replace(/\/+$/, "");
-const isSubstackProfile =
-  ["substack.com", "www.substack.com"].includes(substackUrl.hostname) &&
-  substackPath.startsWith("/@");
-if (!isSubstackProfile && !substackPath.endsWith("/subscribe")) {
-  substackUrl.pathname = `${substackPath}/subscribe`;
-}
-export const substackSubscribeUrl = substackUrl.href;
+export const substackSubscribeUrl = "https://davidhamiltonwrites.substack.com/subscribe";
 
 export function pageMetadata(
   title: string,

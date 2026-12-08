@@ -46,13 +46,12 @@ failure, remove only this project's generated `.next` directory and retry.
 | Variable                   | Behavior                                                                                                                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`     | Real public site origin, including `https://`. No default production domain. When unset, pages are `noindex`, robots disallows crawling, canonical URLs are omitted, and the sitemap is empty.              |
-| `NEXT_PUBLIC_SUBSTACK_URL` | Optional HTTPS override for David Hamilton’s default Substack signup URL. Accepts a publication homepage or its `/subscribe` URL. |
 
 The homepage, `/books/bois`, `/newsletter`, and journal articles link directly
 to David Hamilton’s Substack signup page. Substack handles signup and subscriber
 delivery. [Subscribe to David Hamilton](https://davidhamiltonwrites.substack.com/subscribe).
 
-Set these before building; rebuild after changing them. Never put secrets in
+Set the site origin before building and rebuild after changing it. Never put secrets in
 `NEXT_PUBLIC_*` variables. All current public pages (`/`, `/books`, `/books/bois`,
 `/about`, `/contact`, `/newsletter`, and `/privacy`) allow indexing and appear in
 the configured sitemap. Draft articles remain unavailable. The journal index
@@ -268,8 +267,7 @@ npm test
 npm run build
 ```
 
-With a production server running on port 3100, run the smoke checks. If you
-overrode `NEXT_PUBLIC_SUBSTACK_URL` for the build, use the same value here.
+With a production server running on port 3100, run the smoke checks.
 
 ```sh
 npm run test:smoke

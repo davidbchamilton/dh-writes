@@ -6,15 +6,7 @@ const posts = (await Promise.all((await readdir("content/journal")).filter((file
 const indexablePaths = ["/", "/books", "/books/bois", "/about", "/contact", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3100";
-const newsletterUrl = process.env.NEXT_PUBLIC_SUBSTACK_URL?.trim();
-const subscriptionDestination = new URL(newsletterUrl || "https://davidhamiltonwrites.substack.com/subscribe");
-const publicationPath = subscriptionDestination.pathname.replace(/\/+$/, "");
-const isSubstackProfile = ["substack.com", "www.substack.com"].includes(subscriptionDestination.hostname) &&
-  publicationPath.startsWith("/@");
-if (!isSubstackProfile && !publicationPath.endsWith("/subscribe")) {
-  subscriptionDestination.pathname = `${publicationPath}/subscribe`;
-}
-const subscribeHref = subscriptionDestination.href.replaceAll("&", "&amp;");
+const subscribeHref = "https://davidhamiltonwrites.substack.com/subscribe";
 const routes = [
   "/",
   "/books",
