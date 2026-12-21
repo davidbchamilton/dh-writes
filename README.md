@@ -178,7 +178,8 @@ It is tested for MDX compilation and excluded from public discovery and routes.
 Only trusted, source-controlled MDX may be passed to `compileLocalMdx`; MDX is
 executable code. Do not use this helper for visitor input or remote content.
 Use `<YouTubeVideo id="VIDEO_ID" title="Artist - Song" />` for a video that
-readers can play in the article. The YouTube player loads when selected.
+readers can play in the article. The browser loads YouTube’s standard embedded
+player as it approaches the screen. Playback starts when the reader presses Play.
 
 Frontmatter fields:
 

@@ -91,7 +91,6 @@
 .theme :global(.journal-prose) pre { max-width: 100%; overflow-x: auto; padding: 1rem; background: var(--journal-surface); font-size: 0.8em; white-space: pre; overflow-wrap: normal; }
 .theme :global(.journal-prose) code { font-family: ui-monospace, monospace; background: var(--journal-surface); }
 
-.theme :global(.journal-videoPreview),
 .theme :global(.journal-videoFrame) {
   display: block;
   width: 100%;
@@ -99,43 +98,6 @@
   aspect-ratio: 16 / 9;
   background: #151515;
   border: 0;
-}
-.theme :global(.journal-prose) :global(.journal-videoPreview) {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(145deg, #252b24, #151515);
-  text-decoration: none;
-}
-.theme :global(.journal-videoPreview) img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  object-fit: cover;
-}
-.theme :global(.journal-videoPlay) {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-height: 3rem;
-  padding-inline: 1rem;
-  border-radius: 0.625rem;
-  background: #151515;
-  color: #fff;
-  font: 600 0.875rem/1.25 var(--font-jakarta), sans-serif;
-  white-space: nowrap;
-}
-.theme :global(.journal-videoPreview):is(:hover, :focus-visible) :global(.journal-videoPlay) { background: #b11320; }
-.theme :global(.journal-videoPlay)::before {
-  content: "";
-  width: 0.875rem;
-  height: 1rem;
-  background: #fff;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .theme :global(.journal-video) figcaption { margin-top: 0.5rem; }
 

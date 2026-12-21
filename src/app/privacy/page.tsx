@@ -40,8 +40,8 @@ export default function PrivacyPage() {
         </p>
         <h2>Embedded videos</h2>
         <p>
-          Journal articles load video thumbnails from YouTube. When you play a
-          video, the site loads YouTube’s privacy-enhanced player. Google handles
+          As you scroll through a journal article with videos, your browser loads
+          YouTube’s privacy-enhanced players and thumbnails. Google handles
           requests for thumbnails and playback according to its{" "}
           <a href="https://policies.google.com/privacy">privacy policy</a>.
         </p>

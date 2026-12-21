@@ -48,12 +48,15 @@ for (const route of routes) {
       const videos = html.match(/<figure class="journal-video">.*?<\/figure>/gs) ?? [];
       assert.equal(videos.length, videoCount, `${route} must have a player for every video`);
       assert.equal((html.match(/<h3>/g) ?? []).length, 100);
-      assert.doesNotMatch(html, /Listen on YouTube|<iframe\b/i);
+      assert.doesNotMatch(html, /Listen on YouTube|journal-videoPreview/i);
       for (const video of videos) {
         const id = video.match(/href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/)?.[1];
-        assert.ok(id, "the preview needs its original YouTube link as a fallback");
-        assert.ok(video.includes(`src="https://i.ytimg.com/vi_webp/${id}/hqdefault.webp"`));
-        assert.match(video, /aria-label="Play [^"]+"[^>]*><img[^>]*loading="lazy"/);
+        assert.ok(id, "the player needs its original YouTube link as a fallback");
+        const iframe = video.match(/<iframe\b[^>]*>/)?.[0] ?? "";
+        assert.ok(iframe.includes(`src="https://www.youtube-nocookie.com/embed/${id}"`));
+        assert.match(iframe, /loading="lazy"/);
+        assert.doesNotMatch(iframe, /autoplay/i);
+        assert.match(iframe, /title="[^"]+"/);
       }
       assert.ok(html.includes(`<meta property="article:modified_time" content="${post.updatedAt}"`));
     }
