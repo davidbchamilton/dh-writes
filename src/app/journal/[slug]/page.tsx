@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { JournalSubscription, PostDate, readingTime } from "../editorial";
+import { YouTubeVideo } from "@/components/youtube-video";
 import { getJournalCover, getJournalSocialImage, getPublishedPosts } from "@/lib/journal";
 import { compileLocalMdx } from "@/lib/mdx";
 import { pageMetadata, site, siteUrl, socialImage } from "@/lib/site";
@@ -75,7 +76,7 @@ export default async function JournalArticle({ params }: Props) {
           </figure>
         )}
         <div className="prose journal-prose">
-          <Content />
+          <Content components={{ YouTubeVideo }} />
         </div>
       </article>
       <JournalSubscription />

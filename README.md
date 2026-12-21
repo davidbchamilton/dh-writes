@@ -177,6 +177,8 @@ contact form.
 It is tested for MDX compilation and excluded from public discovery and routes.
 Only trusted, source-controlled MDX may be passed to `compileLocalMdx`; MDX is
 executable code. Do not use this helper for visitor input or remote content.
+Use `<YouTubeVideo id="VIDEO_ID" title="Artist - Song" />` for a video that
+readers can play in the article. The YouTube player loads when selected.
 
 Frontmatter fields:
 

@@ -38,6 +38,13 @@ export default function PrivacyPage() {
           or learn about the{" "}
           <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>.
         </p>
+        <h2>Embedded videos</h2>
+        <p>
+          Journal articles load video thumbnails from YouTube. When you play a
+          video, the site loads YouTube’s privacy-enhanced player. Google handles
+          requests for thumbnails and playback according to its{" "}
+          <a href="https://policies.google.com/privacy">privacy policy</a>.
+        </p>
       </div>
     </div>
   );

@@ -7,6 +7,10 @@ const indexablePaths = ["/", "/books", "/books/bois", "/about", "/contact", "/ne
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3100";
 const subscribeHref = "https://davidhamiltonwrites.substack.com/subscribe";
+const socaVideoCounts = new Map([
+  ["the-top-100-soca-songs-of-the-2000s", 100],
+  ["the-top-100-soca-songs-of-the-2010s", 101],
+]);
 const routes = [
   "/",
   "/books",
@@ -39,6 +43,20 @@ for (const route of routes) {
     assert.match(html, /class="prose journal-prose"/);
     assert.match(html, /property="og:type" content="article"/);
     const post = posts.find(post => route === `/journal/${post.slug}`);
+    const videoCount = socaVideoCounts.get(post.slug);
+    if (videoCount) {
+      const videos = html.match(/<figure class="journal-video">.*?<\/figure>/gs) ?? [];
+      assert.equal(videos.length, videoCount, `${route} must have a player for every video`);
+      assert.equal((html.match(/<h3>/g) ?? []).length, 100);
+      assert.doesNotMatch(html, /Listen on YouTube|<iframe\b/i);
+      for (const video of videos) {
+        const id = video.match(/href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/)?.[1];
+        assert.ok(id, "the preview needs its original YouTube link as a fallback");
+        assert.ok(video.includes(`src="https://i.ytimg.com/vi_webp/${id}/hqdefault.webp"`));
+        assert.match(video, /aria-label="Play [^"]+"[^>]*><img[^>]*loading="lazy"/);
+      }
+      assert.ok(html.includes(`<meta property="article:modified_time" content="${post.updatedAt}"`));
+    }
     const escapeHtml = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     assert.ok(html.includes(`<meta name="twitter:title" content="${escapeHtml(post.title)}"`));
     assert.ok(html.includes(`<meta name="twitter:description" content="${escapeHtml(post.description)}"`));
