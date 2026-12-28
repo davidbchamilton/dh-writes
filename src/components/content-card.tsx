@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Arrow } from "./ui";
+import { CommentLink } from "./comment-counts";
 
 type ContentCardProps = {
   category: string;
@@ -7,6 +8,7 @@ type ContentCardProps = {
   description: string;
   href?: string;
   date?: string;
+  commentSlug?: string;
   coverImage?: string;
   coverAlt?: string;
 };
@@ -17,6 +19,7 @@ export function ContentCard({
   description,
   href,
   date,
+  commentSlug,
   coverImage,
   coverAlt,
 }: ContentCardProps) {
@@ -29,12 +32,15 @@ export function ContentCard({
       )}
       <p className="eyebrow lavender">{category}</p>
       {date && (
-        <time dateTime={date}>
-          {new Intl.DateTimeFormat("en", {
-            dateStyle: "long",
-            timeZone: "UTC",
-          }).format(new Date(date))}
-        </time>
+        <div className="card-meta">
+          <time dateTime={date}>
+            {new Intl.DateTimeFormat("en", {
+              dateStyle: "long",
+              timeZone: "UTC",
+            }).format(new Date(date))}
+          </time>
+          {commentSlug && <CommentLink slug={commentSlug} />}
+        </div>
       )}
       <h3>{href ? <Link href={href} prefetch={false}>{title}</Link> : title}</h3>
       <p>{description}</p>

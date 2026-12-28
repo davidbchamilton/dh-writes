@@ -64,6 +64,44 @@ Without a configured public origin, the generated social image uses a local
 `http://localhost:3000` metadata base for preview only. This is not a production
 domain or a canonical URL. Set the real origin before launch.
 
+## Journal comments
+
+The production journal uses the public FastComments tenant ID in
+`src/lib/comments.ts`. No API secret is needed. Build with
+`NEXT_PUBLIC_SITE_URL=https://davidhamiltonwrites.com`. The browser also
+checks the live origin (including www) before requesting counts or loading
+the widget. Local and preview hosts never connect to the live discussion.
+
+Published posts have comments by default. Add `comments: false` in the MDX
+frontmatter and rebuild to hide the discussion, reactions and count links.
+This leaves existing threads intact in FastComments. The thread ID is the
+absolute production article URL. Preserve the slug or migrate the thread
+in FastComments when changing it.
+
+Before launch, check the following in the FastComments dashboard.
+
+1. In [Moderation Settings](https://fastcomments.com/auth/my-account/moderate-comments/settings),
+   require approval for each reader's first comment, allow later comments
+   automatically and keep spam filtering enabled. The widget cannot enforce
+   this policy. Review new readers in Moderate Comments.
+2. In [Widget Customization](https://fastcomments.com/auth/my-account/customize-widget),
+   use Heart voting for server-side validation, keep email required and
+   anonymous commenting off, and leave media embeds and badges off. Allow
+   image uploads so the GIF picker works. Choose PG-13 for GIFs and High
+   for image moderation. The site hides the ordinary upload button with CSS,
+   which does not block pasted or uploaded images at the service level.
+3. Check trial usage under Billing Analytics. After deploying, open a card's
+   comment link and verify the discussion below the subscription prompt.
+   Check the GIF picker and four article reactions. With a new reader, verify
+   the first comment stays pending until approved and a subsequent comment
+   appears without approval. Check in a second browser. Public counts include
+   replies and may be cached for a minute.
+
+Counts use the [bulk endpoint](https://docs.fastcomments.com/guide-comment-count-widgets.html)
+after page load. The widget loads near the discussion. Reaction icons in
+`public/images/reactions/` are 96px WebPs generated from the 400px lossless
+`references/reaction-*-master.webp` files using Sharp with lossless WebP output.
+
 ## Google Analytics
 
 GA4 property `G-0JBYL3J2YD` is configured in `src/lib/analytics.ts` and loaded
@@ -191,6 +229,7 @@ publishedAt: "2026-11-02" # quote dates; use the actual publication date
 # updatedAt: "2026-12-02" # optional: actual substantive revision date
 category: "Writing"
 draft: true
+# comments: false                         # optional, hides the discussion and counts
 # coverImage: "/images/approved-image.webp" # optional
 # coverAlt: "Describe the image for readers who cannot see it" # optional
 # canonical: "https://..."                # optional confirmed canonical URL

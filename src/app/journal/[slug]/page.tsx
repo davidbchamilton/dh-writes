@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { JournalSubscription, PostDate, readingTime } from "../editorial";
 import { YouTubeVideo } from "@/components/youtube-video";
+import { CommentCounts, CommentLink } from "@/components/comment-counts";
+import { JournalDiscussion } from "@/components/journal-discussion";
+import { commentSlugs } from "@/lib/comments";
 import { getJournalCover, getJournalSocialImage, getPublishedPosts } from "@/lib/journal";
 import { compileLocalMdx } from "@/lib/mdx";
 import { pageMetadata, site, siteUrl, socialImage } from "@/lib/site";
@@ -54,33 +57,36 @@ export default async function JournalArticle({ params }: Props) {
   const sharingImage = await getJournalSocialImage(post);
   const structuredData = journalStructuredData(post, siteUrl, sharingImage);
   return (
-    <div className="journal-readingColumn">
-      <Link href="/journal" prefetch={false} className="journal-back">Back to Journal</Link>
-      <article aria-labelledby="article-title">
-        {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />}
-        <header className="journal-articleHeader">
-          <p className="journal-kicker">{post.category}</p>
-          <h1 id="article-title">{post.title}</h1>
-          <p className="journal-subtitle">{post.description}</p>
-          <div className="journal-byline">
-            <p>{site.name}</p>
-            <p className="journal-metadata"><PostDate date={post.publishedAt} /><span aria-hidden="true"> · </span>{readingTime(post.source)} min read</p>
-            {post.updatedAt && <p className="journal-metadata">Updated <PostDate date={post.updatedAt} /></p>}
+    <CommentCounts key={post.slug} slugs={commentSlugs([post], siteUrl)}>
+      <div className="journal-readingColumn">
+        <Link href="/journal" prefetch={false} className="journal-back">Back to Journal</Link>
+        <article aria-labelledby="article-title">
+          {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />}
+          <header className="journal-articleHeader">
+            <p className="journal-kicker">{post.category}</p>
+            <h1 id="article-title">{post.title}</h1>
+            <p className="journal-subtitle">{post.description}</p>
+            <div className="journal-byline">
+              <p>{site.name}</p>
+              <p className="journal-metadata"><PostDate date={post.publishedAt} /><span aria-hidden="true"> · </span>{readingTime(post.source)} min read<CommentLink slug={post.slug} article /></p>
+              {post.updatedAt && <p className="journal-metadata">Updated <PostDate date={post.updatedAt} /></p>}
+            </div>
+          </header>
+          {cover && (
+            <figure className="article-cover">
+              {/* Pre-encoded local WebP; native image keeps the article server rendered. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img {...cover} alt={cover.alt} loading="eager" fetchPriority="high" decoding="async" />
+            </figure>
+          )}
+          <div className="prose journal-prose">
+            <Content components={{ YouTubeVideo }} />
           </div>
-        </header>
-        {cover && (
-          <figure className="article-cover">
-            {/* Pre-encoded local WebP; native image keeps the article server rendered. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...cover} alt={cover.alt} loading="eager" fetchPriority="high" decoding="async" />
-          </figure>
-        )}
-        <div className="prose journal-prose">
-          <Content components={{ YouTubeVideo }} />
-        </div>
-      </article>
-      <JournalSubscription />
-      <nav className="journal-endNavigation" aria-label="Article navigation"><Link href="/journal" prefetch={false}>Back to Journal</Link></nav>
-    </div>
+        </article>
+        <JournalSubscription />
+        <JournalDiscussion key={post.slug} slug={post.slug} title={post.title} />
+        <nav className="journal-endNavigation" aria-label="Article navigation"><Link href="/journal" prefetch={false}>Back to Journal</Link></nav>
+      </div>
+    </CommentCounts>
   );
 }

@@ -1,5 +1,7 @@
 import { BookFeature } from "@/components/book-feature";
 import { JournalCard } from "@/components/content-card";
+import { CommentCounts } from "@/components/comment-counts";
+import { commentSlugs } from "@/lib/comments";
 import { NewsletterCTA } from "@/components/newsletter-cta";
 import {
   Arrow,
@@ -8,7 +10,7 @@ import {
   SectionHeading,
 } from "@/components/ui";
 import { getPublishedPosts } from "@/lib/journal";
-import { pageMetadata, site } from "@/lib/site";
+import { pageMetadata, site, siteUrl } from "@/lib/site";
 
 export const metadata = {
   ...pageMetadata("Author & Novelist", "/", site.description),
@@ -16,7 +18,7 @@ export const metadata = {
 };
 
 export default async function HomePage() {
-  const posts = await getPublishedPosts();
+  const posts = (await getPublishedPosts()).slice(0, 3);
   return (
     <>
       <div className="home-atmosphere">
@@ -110,20 +112,23 @@ export default async function HomePage() {
           Journal previews
         </div>
         {posts.length ? (
-          <div className="grid gap-6 md:grid-cols-3">
-            {posts.slice(0, 3).map((post) => (
-              <JournalCard
-                key={post.slug}
-                category={post.category}
-                title={post.title}
-                description={post.description}
-                date={post.publishedAt}
-                href={`/journal/${post.slug}`}
-                coverImage={post.coverImage}
-                coverAlt={post.coverAlt}
-              />
-            ))}
-          </div>
+          <CommentCounts slugs={commentSlugs(posts, siteUrl)}>
+            <div className="grid gap-6 md:grid-cols-3">
+              {posts.map((post) => (
+                <JournalCard
+                  key={post.slug}
+                  commentSlug={post.slug}
+                  category={post.category}
+                  title={post.title}
+                  description={post.description}
+                  date={post.publishedAt}
+                  href={`/journal/${post.slug}`}
+                  coverImage={post.coverImage}
+                  coverAlt={post.coverAlt}
+                />
+              ))}
+            </div>
+          </CommentCounts>
         ) : (
           <div className="empty-journal">
             <div>

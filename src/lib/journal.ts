@@ -15,6 +15,7 @@ export type JournalPost = {
   socialImage?: string;
   socialAlt?: string;
   canonical?: string;
+  comments?: boolean;
   draft: boolean;
   source: string;
 };
@@ -40,6 +41,8 @@ export function parsePost(raw: string, filename: string): JournalPost {
     );
   if (typeof data.draft !== "boolean")
     throw new Error(`${filename}: draft must be explicitly true or false.`);
+  if (data.comments !== undefined && typeof data.comments !== "boolean")
+    throw new Error(`${filename}: comments must be true or false.`);
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(data.publishedAt) ||
     !Number.isFinite(Date.parse(data.publishedAt)) ||
@@ -92,6 +95,7 @@ export function parsePost(raw: string, filename: string): JournalPost {
     socialImage: data.socialImage,
     socialAlt: data.socialAlt,
     canonical: data.canonical,
+    comments: data.comments,
     source: content,
   };
 }

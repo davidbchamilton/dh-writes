@@ -513,10 +513,13 @@
     margin-block: 12px;
   }
   .content-card > p:not(.eyebrow),
-  .content-card time {
+  .content-card .card-meta {
     color: var(--text-soft);
     font-size: 14px;
   }
+  .comment-link { white-space: nowrap; }
+  .comment-link a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .content-card .comment-link a:hover { color: var(--amber-light); }
   .card-link {
     display: flex;
     justify-content: space-between;

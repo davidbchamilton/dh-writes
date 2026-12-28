@@ -38,6 +38,24 @@ export default function PrivacyPage() {
           or learn about the{" "}
           <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>.
         </p>
+        <h2 id="comments">Journal comments and reactions</h2>
+        <p>
+          Your browser contacts FastComments to display comment counts on the
+          homepage and journal pages. As you approach the discussion below an
+          article, FastComments loads the comments and reactions.
+        </p>
+        <p>
+          Your display name, comments and any images or GIFs you post are public
+          once approved. When you first comment with an email address,
+          FastComments creates an account and emails you a verification link.
+          Your email address is used for account access and notifications and
+          isn’t displayed with your comment.
+        </p>
+        <p>
+          For details about how FastComments handles your information and how
+          to delete your account, read the{" "}
+          <a href="https://fastcomments.com/privacy-policy">FastComments privacy policy</a>.
+        </p>
         <h2>Embedded videos</h2>
         <p>
           As you scroll through a journal article with videos, your browser loads

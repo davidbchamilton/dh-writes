@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import matter from "gray-matter";
 
-const posts = (await Promise.all((await readdir("content/journal")).filter((file) => file.endsWith(".mdx")).map(async (file) => matter(await readFile(`content/journal/${file}`, "utf8")).data))).filter((post) => post.draft === false);
+const posts = (await Promise.all((await readdir("content/journal")).filter((file) => file.endsWith(".mdx")).map(async (file) => matter(await readFile(`content/journal/${file}`, "utf8")).data))).filter((post) => post.draft === false)
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 const indexablePaths = ["/", "/books", "/books/bois", "/about", "/contact", "/newsletter", "/privacy", ...(posts.length ? ["/journal"] : []), ...posts.map((post) => `/journal/${post.slug}`)];
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3100";
@@ -38,11 +39,20 @@ for (const route of routes) {
     `${route} needs a branded title`,
   );
   assert.match(html, /id="main-content"/, `${route} needs a main landmark`);
+  const liveComments = publicOrigin === "https://davidhamiltonwrites.com";
+  assert.doesNotMatch(html, /<script[^>]+src="https:\/\/cdn\.fastcomments\.com/, "comments must load on demand");
   assert.match(html, /property="og:image" content="[^"]*\.webp"/);
   if (route.startsWith("/journal/")) {
     assert.match(html, /class="prose journal-prose"/);
     assert.match(html, /property="og:type" content="article"/);
     const post = posts.find(post => route === `/journal/${post.slug}`);
+    const discussion = liveComments && post.comments !== false;
+    assert.equal(html.includes('href="#comments"'), discussion);
+    assert.equal(html.includes('<section class="journal-discussion" id="comments"'), discussion);
+    if (discussion) {
+      assert.ok(html.indexOf('id="comments"') > html.indexOf('id="journal-subscribe-heading"'));
+      assert.ok(html.indexOf('id="comments"') < html.indexOf('class="journal-endNavigation"'));
+    }
     const videoCount = socaVideoCounts.get(post.slug);
     if (videoCount) {
       const videos = html.match(/<figure class="journal-video">.*?<\/figure>/gs) ?? [];
@@ -90,6 +100,7 @@ for (const route of routes) {
   if (route === "/journal" || route === "/") {
     for (const post of posts.slice(0, route === "/" ? 3 : undefined)) {
       assert.ok(html.includes(`href="/journal/${post.slug}"`));
+      assert.equal(html.includes(`href="/journal/${post.slug}#comments"`), liveComments && post.comments !== false);
     }
   }
   assert.doesNotMatch(html, /href="#"/, `${route} must not contain fake links`);
@@ -101,6 +112,8 @@ for (const route of routes) {
   }
   if (route === "/privacy") {
     assert.ok(html.includes('href="https://substack.com/privacy"'));
+    assert.ok(html.includes('href="https://fastcomments.com/privacy-policy"'));
+    assert.ok(html.includes('id="comments"'));
   }
   assert.doesNotMatch(
     html,
