@@ -90,6 +90,9 @@ Before launch, check the following in the FastComments dashboard.
    image uploads so the GIF picker works. Choose PG-13 for GIFs and High
    for image moderation. The site hides the ordinary upload button with CSS,
    which does not block pasted or uploaded images at the service level.
+   Clear the text in “Click to show comments (deprecated)” and leave
+   “Click to show comments?” unchecked. The site also overrides both settings
+   so the comment box appears immediately below the reactions.
 3. Check trial usage under Billing Analytics. After deploying, open a card's
    comment link and verify the discussion below the subscription prompt.
    Check the GIF picker and four article reactions. With a new reader, verify

@@ -11,6 +11,10 @@ const options: FastCommentsProps = {
   hasDarkBackground: false,
   wrap: false,
   countAll: true,
+  // Clear the dashboard's legacy "Show [count] comments" label as well as
+  // the newer toggle so readers can write their first comment immediately.
+  hideCommentsUnderCountTextFormat: "",
+  useShowCommentsToggle: false,
   allowAnon: false,
   disableEmailInputs: false,
   hideAvatars: true,
